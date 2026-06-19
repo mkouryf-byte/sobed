@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SOBED - Avaliação Prática EDA</title>
+
+    <!-- PWA META TAGS -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="SOBED EDA">
+    <meta name="theme-color" content="#0056b3">
+    <link rel="manifest" href="manifest.json">
+
+    <!-- Ícone para iPhone (tela inicial) -->
+    <link rel="apple-touch-icon" href="icon-192.png">
+
+    <style>
+        :root {
+            --primary: #0056b3;
+            --secondary: #6c757d;
+            --success: #28a745;
+            --danger: #dc3545;
+            --background: #f8f9fa;
+            --surface: #ffffff;
+            --text: #333333;
+            --border: #dee2e6;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        body { background-color: var(--background); color: var(--text); padding: 15px; -webkit-text-size-adjust: 100%; }
+        .app-container { max-width: 900px; margin: 0 auto; background: var(--surface); padding: 15px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .app-header { text-align: center; border-bottom: 3px solid var(--primary); padding-bottom: 12px; margin-bottom: 15px; }
+        .app-header h1 { font-size: 18px; color: var(--primary); }
+        .app-header h2 { font-size: 13px; color: var(--secondary); margin-top: 5px; }
+        .pwa-banner { display: none; background: #e8f4fd; border: 1px solid #0056b3; border-radius: 6px; padding: 10px 14px; margin-bottom: 12px; font-size: 12px; color: #0056b3; text-align: center; }
+        .pwa-banner strong { display: block; margin-bottom: 2px; }
+        .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 15px; background: #f1f3f5; padding: 10px; border-radius: 6px; }
+        .field-group { display: flex; flex-direction: column; }
+        .field-group label { font-size: 11px; font-weight: bold; color: #495057; margin-bottom: 4px; }
+        .field-group input, .field-group select { padding: 6px 8px; border: 1px solid var(--border); border-radius: 4px; font-size: 13px; }
+        .dominio-section { margin-bottom: 20px; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+        .dominio-header { background: var(--primary); color: #fff; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 13px; }
+        .score-badge { background: #fff; color: var(--primary); padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; white-space: nowrap; }
+        .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        table { width: 100%; border-collapse: collapse; background: #fff; min-width: 450px; }
+        th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); font-size: 12px; }
+        th { background: #f8f9fa; font-weight: bold; text-align: center; }
+        td.radio-cell { text-align: center; width: 60px; }
+        td.radio-cell input[type="radio"] {
+            width: 22px; height: 22px; cursor: pointer;
+            -webkit-appearance: none; appearance: none;
+            border: 2px solid #aaa; border-radius: 50%;
+            background: #fff; position: relative;
+        }
+        td.radio-cell input[type="radio"]:checked {
+            background: var(--primary); border-color: var(--primary);
+        }
+        td.radio-cell input[type="radio"]:checked::after {
+            content: ''; position: absolute; top: 3px; left: 3px;
+            width: 10px; height: 10px; border-radius: 50%; background: #fff;
+        }
+        .textarea-group { padding: 8px; background: #fdfdfd; border-top: 1px solid var(--border); }
+        .textarea-group textarea { width: 100%; height: 50px; padding: 6px; border: 1px solid var(--border); border-radius: 4px; resize: vertical; font-size: 12px; }
+        .danger-zone { border: 2px solid var(--danger); background: #fff5f5; border-radius: 6px; padding: 12px; margin-bottom: 20px; }
+        .danger-zone h3 { color: var(--danger); font-size: 14px; margin-bottom: 8px; }
+        .grid-checkbox { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
+        .checkbox-label { display: flex; align-items: center; gap: 8px; font-size: 12px; cursor: pointer; padding: 6px 0; }
+        .checkbox-label input[type="checkbox"] {
+            width: 22px; height: 22px; flex-shrink: 0; cursor: pointer;
+            -webkit-appearance: none; appearance: none;
+            border: 2px solid #aaa; border-radius: 4px; background: #fff;
+            position: relative;
+        }
+        .checkbox-label input[type="checkbox"]:checked {
+            background: var(--danger); border-color: var(--danger);
+        }
+        .checkbox-label input[type="checkbox"]:checked::after {
+            content: '✓'; position: absolute; top: -1px; left: 3px;
+            font-size: 14px; color: #fff; font-weight: bold;
+        }
+        .laudo-container { padding: 12px; text-align: center; }
+        .laudo-select { padding: 8px 16px; font-size: 16px; font-weight: bold; border-radius: 4px; border: 2px solid var(--primary); color: var(--primary); background: #fff; }
+        .dashboard { background: #eef9f0; border: 2px solid var(--success); border-radius: 8px; padding: 15px; margin-top: 15px; }
+        .dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 12px; }
+        .dash-card { background: #fff; padding: 10px; border-radius: 6px; border: 1px solid #c3e6cb; text-align: center; }
+        .dash-card.total { background: #d4edda; }
+        .dash-card span { display: block; font-size: 11px; color: var(--secondary); font-weight: bold; margin-bottom: 4px; }
+        .dash-card strong { font-size: 16px; }
+        .dash-card.total strong { font-size: 20px; color: var(--success); }
+        .dash-card input[type="number"] { width: 55px; text-align: center; font-weight: bold; padding: 4px; font-size: 15px; border: 1px solid var(--border); border-radius: 4px; }
+        .status-banner { text-align: center; padding: 10px; border-radius: 6px; font-size: 15px; font-weight: bold; text-transform: uppercase; margin-top: 8px; }
+        .status-approved { background: var(--success); color: #fff; }
+        .status-reproved { background: var(--danger); color: #fff; }
+        .actions-bar { display: flex; justify-content: center; gap: 12px; margin-top: 15px; }
+        .btn { padding: 12px 20px; border: none; border-radius: 4px; font-size: 14px; font-weight: bold; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-secondary { background: var(--secondary); color: white; }
+        .btn-install { background: #17a2b8; color: white; display: none; }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; padding: 0; }
+            .app-container { box-shadow: none; padding: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header class="app-header">
+        <h1>SOBED - Sociedade Brasileira de Endoscopia Digestiva</h1>
+        <h2>Avaliação Prática: Endoscopia Digestiva Alta (EDA) - 2026</h2>
+    </header>
+
+    <!-- Banner de instrução PWA (só iOS) -->
+    <div class="pwa-banner" id="pwa_banner">
+        <strong>📲 Instalar como App no iPhone</strong>
+        Toque em <strong>Compartilhar ↑</strong> e depois em <strong>"Adicionar à Tela de Início"</strong>
+    </div>
+
+    <section class="meta-grid">
+        <div class="field-group"><label>Candidato</label><input type="text" id="nome_candidato" autocomplete="off"></div>
+        <div class="field-group"><label>Avaliador</label><input type="text" id="nome_avaliador" autocomplete="off"></div>
+        <div class="field-group"><label>Data</label><input type="date" id="data_exame"></div>
+        <div class="field-group">
+            <label>Horário (Início / Término)</label>
+            <div style="display: flex; gap: 5px;">
+                <input type="time" id="hora_inicio" style="width:50%;">
+                <input type="time" id="hora_fim" style="width:50%;">
+            </div>
+        </div>
+    </section>
+
+    <!-- DOMÍNIO 1 -->
+    <section class="dominio-section">
+        <div class="dominio-header">
+            <span>DOMÍNIO 1 - SEGURANÇA DO PACIENTE</span>
+            <span class="score-badge"><span id="score_d1">0.00</span> / 1.00</span>
+        </div>
+        <div class="table-responsive">
+            <table>
+                <thead><tr><th>Item</th><th>Critério</th><th>Inadequado (0)</th><th>Adequado (0.2)</th></tr></thead>
+                <tbody>
+                    <tr><td>1</td><td>Confere identificação e indicação do exame</td>
+                        <td class="radio-cell"><input type="radio" name="d1_1" value="0"></td>
+                        <td class="radio-cell"><input type="radio" name="d1_1" value="0.2"></td></tr>
+                    <tr><td>2</td><td>Monitorização adequada</td>
+                        <td class="radio-cell"><input type="radio" name="d1_2" value="0"></td>
+                        <td class="radio-cell"><input type="radio" name="d1_2" value="0.2"></td></tr>
+                    <tr><td>3</td><td>Oxigênio e sucção checados</td>
+                        <td class="radio-cell"><input type="radio" name="d1_3" value="0"></td>
+                        <td class="radio-cell"><input type="radio" name="d1_3" value="0.2"></td></tr>
+                    <tr><td>4</td><td>Uso correto de EPI</td>
+                        <td class="radio-cell"><input type="radio" name="d1_4" value="0"></td>
+                        <td class="radio-cell"><input type="radio" name="d1_4" value="0.2"></td></tr>
+                    <tr><td>5</td><td>Confere materiais de segurança</td>
+                        <td class="radio-cell"><input type="radio" name="d1_5" value="0"></td>
+                        <td class="radio-cell"><input type="radio" name="d1_5" value="0.2"></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="textarea-group"><textarea placeholder="Justificativas..."></textarea></div>
+    </section>
+
+    <!-- DOMÍNIO 2 -->
+    <section class="dominio-section">
+        <div class="dominio-header">
+            <span>DOMÍNIO 2 - PREPARO E CONDUÇÃO PRÉ-PROCEDIMENTO</span>
+            <span class="score-badge"><span id="score_d2">0.00</span> / 0.50</span>
+        </div>
+        <div class="table-responsive">
+            <table>
+                <thead><tr><th>Item</th><th>Critério</th><th>Inadequado (0)</th><th>Adequado (0.25)</th></tr></thead>
+                <tbody>
+                    <tr><td>1</td><td>Organização do ambiente e checagem de endoscópio</td>
+                        <td class="radio-cell"><input type="radio" name="d2_1" value="0"></td>
+                        <td class="radio-cell"><input type="radio" name="d2_1" value="0.25"></td></tr>
+                    <tr><td>2</td><td>Postura profissional e comunicação</td>
+                        <td class="radio-cell"><input type="radio" name="d2_2" value="0"></td>
+                        <td class="radio-cell"><input type="radio" name="d2_2" value="0.25"></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="textarea-group"><textarea placeholder="Justificativas..."></textarea></div>
+    </section>
+
+    <!-- DOMÍNIO 3 -->
+    <section class="dominio-section">
+        <div class="dominio-header">
+            <span>DOMÍNIO 3 - TÉCNICA E CONTROLE (EDA)</span>
+            <span class="score-badge"><span id="score_d3">0.00</span> / 1.50</span>
+        </div>
+        <div class="table-responsive">
+            <table>
+                <thead><tr><th>Item</th><th>Critério</th><th>Insuf (0)</th><th>Ruim (0.1)</th><th>Reg (0.2)</th><th>Bom (0.25)</th><th>Exc (0.3)</th></tr></thead>
+                <tbody>
+                    <tr><td>1</td><td>Passagem pelo cricofaríngeo</td>
+                        <td class="radio-cell"><input type="radio" name="d3_1" value="0"></td>
+                        <td class="radio-cell"><input type="radio" name="d3_1" value="0.1"></td>
+                        <td class="radio-cell"><input type="radio" name="d3_1" value="0.2"></td>
+                        <td class="radio-cell"><input type="radio" name="d3_1" value="0.25"></td>
+                        <td class="radio-cell"><input type="radio" name="d3_1" value="0.3"></td></tr>
+                    <tr><td>2</td><td>Navegação esofágica/gástrica</td>
+                        <td class="radio-cell"><input type="radio" name="d3_2" value="0"></td>
+                        <td class="radio-cell"><input type="radio" name="d3_2" value="0.1"></td>
+                        <td class="radio-cell"><input type="radio" name="d3_2" value="0.2"></td>
+                        <td class="radio-cell"><input type="radio" name="d3_2" value="0.25"></td>
+                        <td class="radio-cell"><input type="radio" name="d3_2" value="0.3"></td></tr>
+                    <tr><td>3</td><td>Técnica de retrovisão gástrica</td>
+                        <td class="radio-cell"><input type="radio" name="d3_3" value="0"></td>
+                        <td class="radio-cell"><input type="radio" name="d3_3" value="0.1"></td>
+                        <td class="radio-cell"><input type="radio" name="d3_3" value="0.2"></td>
+                        <td class="radio-cell"><input type="radio" name="d3_3" value="0.25"></td>
+                        <td class="radio-cell"><input type="radio" name="d3_3" value="0.3"></td></tr>
+                    <tr><td>4</td><td>Progressão no bulbo e D2</td>
+                        <td class="radio-cell"><input type="radio" name="d3_4" value="0"></td>
+                        <td class="radio-cell"><input type="radio" name="d3_4" value="0.1"></td>
+                        <td class="radio-cell"><input type="radio" name="d3_4" value="0.2"></td>
+                        <td class="radio-cell"><input type="radio" name="d3_4" value="0.25"></td>
+                        <td class="radio-cell"><input type="radio" name="d3_4" value="0.3"></td></tr>
+                    <tr><td>5</td><td>Controle de insuflação/aspiração</td>
+                        <td class="radio-cell"><input type="radio" name="d3_5" value="0"></td>
+                        <td class="radio-cell"><input type="radio" name="d3_5" value="0.1"></td>
+                        <td class="radio-cell"><input type="radio" name="d3_5" value="0.2"></td>
+                        <td class="radio-cell"><input type="radio" name="d3_5" value="0.25"></td>
+                        <td class="radio-cell"><input type="radio" name="d3_5" value="0.3"></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="textarea-group"><textarea placeholder="Justificativas..."></textarea></div>
+    </section>
+
+    <!-- DOMÍNIO 4 -->
+    <section class="dominio-section">
+        <div class="dominio-header">
+            <span>DOMÍNIO 4 - CONHECIMENTO APLICADO (EDA)</span>
+            <span class="score-badge"><span id="score_d4">0.00</span> / 2.00</span>
+        </div>
+        <div class="table-responsive">
+            <table>
+                <thead><tr><th>Item</th><th>Critério</th><th>Insuf (0)</th><th>Inadeq (0.2)</th><th>Regular (0.3)</th><th>Bom (0.4)</th></tr></thead>
+                <tbody>
+                    <tr><td>1</td><td>Reconhece marcos anatômicos</td>
+                        <td class="radio-cell"><input type="radio" name="d4_1" value="0"></td>
+                        <td class="radio-cell"><input type="radio" name="d4_1" value="0.2"></td>
+                        <td class="radio-cell"><input type="radio" name="d4_1" value="0.3"></td>
+                        <td class="radio-cell"><input type="radio" name="d4_1" value="0.4"></td></tr>
+                    <tr><td>2</td><td>Orientação espacial e paredes</td>
+                        <td class="radio-cell"><input type="radio" name="d4_2" value="0"></td>
+                        <td class="radio-cell"><input type="radio" name="d4_2" value="0.2"></td>
+                        <td class="radio-cell"><input type="radio" name="d4_2" value="0.3"></td>
+                        <td class="radio-cell"><input type="radio" name="d4_2" value="0.4"></td></tr>
+                    <tr><td>3</td><td>Identifica achados relevantes</td>
+                        <td class="radio-cell"><input type="radio" name="d4_3" value="0"></td>
+                        <td class="radio-cell"><input type="radio" name="d4_3" value="0.2"></td>
+                        <td class="radio-cell"><input type="radio" name="d4_3" value="0.3"></td>
+                        <td class="radio-cell"><input type="radio" name="d4_3" value="0.4"></td></tr>
+                    <tr><td>4</td><td>Caracteriza adequadamente achados</td>
+                        <td class="radio-cell"><input type="radio" name="d4_4" value="0"></td>
+                        <td class="radio-cell"><input type="radio" name="d4_4" value="0.2"></td>
+                        <td class="radio-cell"><input type="radio" name="d4_4" value="0.3"></td>
+                        <td class="radio-cell"><input type="radio" name="d4_4" value="0.4"></td></tr>
+                    <tr><td>5</td><td>Define conduta apropriada</td>
+                        <td class="radio-cell"><input type="radio" name="d4_5" value="0"></td>
+                        <td class="radio-cell"><input type="radio" name="d4_5" value="0.2"></td>
+                        <td class="radio-cell"><input type="radio" name="d4_5" value="0.3"></td>
+                        <td class="radio-cell"><input type="radio" name="d4_5" value="0.4"></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="textarea-group"><textarea placeholder="Justificativas..."></textarea></div>
+    </section>
+
+    <!-- DOMÍNIO 5 -->
+    <section class="dominio-section">
+        <div class="dominio-header">
+            <span>DOMÍNIO 5 - SEDAÇÃO, CONFORTO E ORIENTAÇÕES</span>
+            <span class="score-badge"><span id="score_d5">0.00</span> / 1.00</span>
+        </div>
+        <div class="table-responsive">
+            <table>
+                <thead><tr><th>Item</th><th>Critério</th><th>0</th><th>0.10</th><th>0.15</th><th>0.20</th></tr></thead>
+                <tbody>
+                    <tr><td>1</td><td>Indicação de sedação/anestesia</td>
+                        <td class="radio-cell"><input type="radio" name="d5_1" value="0"></td>
+                        <td class="radio-cell"><input type="radio" name="d5_1" value="0.1"></td>
+                        <td class="radio-cell"><input type="radio" name="d5_1" value="0.15"></td>
+                        <td class="radio-cell"><input type="radio" name="d5_1" value="0.2"></td></tr>
+                    <tr><td>2</td><td>Doses de sedativos e antídotos</td>
+                        <td class="radio-cell"><input type="radio" name="d5_2" value="0"></td>
+                        <td class="radio-cell"><input type="radio" name="d5_2" value="0.1"></td>
+                        <td class="radio-cell"><input type="radio" name="d5_2" value="0.15"></td>
+                        <td class="radio-cell"><input type="radio" name="d5_2" value="0.2"></td></tr>
+                    <tr><td>3</td><td>Recuperação e critérios de alta</td>
+                        <td class="radio-cell"><input type="radio" name="d5_3" value="0"></td>
+                        <td class="radio-cell"><input type="radio" name="d5_3" value="0.1"></td>
+                        <td class="radio-cell"><input type="radio" name="d5_3" value="0.15"></td>
+                        <td class="radio-cell"><input type="radio" name="d5_3" value="0.2"></td></tr>
+                    <tr><td>4</td><td>Orientações ao paciente: sinais de alerta</td>
+                        <td class="radio-cell"><input type="radio" name="d5_4" value="0"></td>
+                        <td class="radio-cell"><input type="radio" name="d5_4" value="0.1"></td>
+                        <td class="radio-cell"><input type="radio" name="d5_4" value="0.15"></td>
+                        <td class="radio-cell"><input type="radio" name="d5_4" value="0.2"></td></tr>
+                    <tr><td>5</td><td>Cuidados com o endoscópio</td>
+                        <td class="radio-cell"><input type="radio" name="d5_5" value="0"></td>
+                        <td class="radio-cell"><input type="radio" name="d5_5" value="0.1"></td>
+                        <td class="radio-cell"><input type="radio" name="d5_5" value="0.15"></td>
+                        <td class="radio-cell"><input type="radio" name="d5_5" value="0.2"></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="textarea-group"><textarea placeholder="Justificativas..."></textarea></div>
+    </section>
+
+    <!-- DOMÍNIO 6 -->
+    <section class="dominio-section">
+        <div class="dominio-header">
+            <span>DOMÍNIO 6 - LAUDO</span>
+            <span class="score-badge"><span id="score_d6">0.00</span> / 1.00</span>
+        </div>
+        <div class="laudo-container">
+            <label style="font-weight: bold; margin-right: 10px;">Nota do Laudo:</label>
+            <select id="nota_d6" class="laudo-select">
+                <option value="0.0">0.0</option><option value="0.1">0.1</option>
+                <option value="0.2">0.2</option><option value="0.3">0.3</option>
+                <option value="0.4">0.4</option><option value="0.5">0.5</option>
+                <option value="0.6">0.6</option><option value="0.7">0.7</option>
+                <option value="0.8">0.8</option><option value="0.9">0.9</option>
+                <option value="1.0">1.0</option>
+            </select>
+        </div>
+        <div class="textarea-group"><textarea placeholder="Justificativas..."></textarea></div>
+    </section>
+
+    <!-- ERROS GRAVES -->
+    <section class="danger-zone">
+        <h3>⚠️ ERROS GRAVES (ELIMINATÓRIOS)</h3>
+        <div class="grid-checkbox">
+            <label class="checkbox-label"><input type="checkbox" id="eg_1"> Não reconheceu intercorrência relevante</label>
+            <label class="checkbox-label"><input type="checkbox" id="eg_2"> Forçou progressão com risco</label>
+            <label class="checkbox-label"><input type="checkbox" id="eg_3"> Falha grave de segurança</label>
+            <label class="checkbox-label"><input type="checkbox" id="eg_4"> Ignorou lesão evidente</label>
+            <label class="checkbox-label"><input type="checkbox" id="eg_5"> Conduta que colocou paciente em risco</label>
+            <label class="checkbox-label"><input type="checkbox" id="eg_6"> Laudo não condizente com achados</label>
+        </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section class="dashboard">
+        <h2 style="font-size: 14px; margin-bottom: 12px; color: #1e7e34;">RESULTADO CONSOLIDADO (2ª ETAPA)</h2>
+        <div class="dash-grid">
+            <div class="dash-card"><span>Exame Prático (70%)</span><strong id="res_pratica">0.00 / 7.00</strong></div>
+            <div class="dash-card">
+                <span>Análise Curricular (10%)</span>
+                <input type="number" id="input_curriculo" step="0.1" min="0" max="1" value="0.0" inputmode="decimal"> / 1.0
+            </div>
+            <div class="dash-card">
+                <span>Arguição Oral (20%)</span>
+                <input type="number" id="input_oral" step="0.1" min="0" max="2" value="0.0" inputmode="decimal"> / 2.0
+            </div>
+            <div class="dash-card total"><span>Nota Final</span><strong id="res_geral">0.00 / 10.00</strong></div>
+        </div>
+        <div id="banner_status" class="status-banner status-approved">Aprovado</div>
+    </section>
+
+    <div class="actions-bar no-print">
+        <button class="btn btn-secondary" onclick="window.location.reload()">Limpar</button>
+        <button class="btn btn-primary" onclick="window.print()">Imprimir / PDF</button>
+    </div>
+</div>
+
+<script>
+// ─── UTILITÁRIOS ────────────────────────────────────────────────────────────
+
+function toNum(valor) {
+    if (valor === null || valor === undefined) return 0;
+    var v = String(valor).trim().replace(",", ".");
+    var n = parseFloat(v);
+    return isNaN(n) ? 0 : n;
+}
+
+function setHTML(id, valor) {
+    var el = document.getElementById(id);
+    if (el) el.innerHTML = valor;
+}
+
+function obterSomaRadios(prefixo, totalItens) {
+    var total = 0;
+    for (var i = 1; i <= totalItens; i++) {
+        var radios = document.getElementsByName(prefixo + "_" + i);
+        if (!radios) continue;
+        for (var j = 0; j < radios.length; j++) {
+            if (radios[j].checked) {
+                total += toNum(radios[j].value);
+                break;
+            }
+        }
+    }
+    return Math.round(total * 10000) / 10000; // evita float imprecision
+}
+
+// ─── CÁLCULO PRINCIPAL ───────────────────────────────────────────────────────
+
+function calcularApp() {
+    var d1 = obterSomaRadios("d1", 5);
+    var d2 = obterSomaRadios("d2", 2);
+    var d3 = obterSomaRadios("d3", 5);
+    var d4 = obterSomaRadios("d4", 5);
+    var d5 = obterSomaRadios("d5", 5);
+
+    var d6El = document.getElementById("nota_d6");
+    var d6 = d6El ? toNum(d6El.value) : 0;
+
+    setHTML("score_d1", d1.toFixed(2));
+    setHTML("score_d2", d2.toFixed(2));
+    setHTML("score_d3", d3.toFixed(2));
+    setHTML("score_d4", d4.toFixed(2));
+    setHTML("score_d5", d5.toFixed(2));
+    setHTML("score_d6", d6.toFixed(2));
+
+    var pratico = Math.round((d1 + d2 + d3 + d4 + d5 + d6) * 10000) / 10000;
+    setHTML("res_pratica", pratico.toFixed(2) + " / 7.00");
+
+    var curriculo = toNum((document.getElementById("input_curriculo") || {}).value);
+    var oral = toNum((document.getElementById("input_oral") || {}).value);
+
+    var final_ = Math.round((pratico + curriculo + oral) * 10000) / 10000;
+    setHTML("res_geral", final_.toFixed(2) + " / 10.00");
+
+    var erroGrave = false;
+    for (var k = 1; k <= 6; k++) {
+        var chk = document.getElementById("eg_" + k);
+        if (chk && chk.checked) { erroGrave = true; break; }
+    }
+
+    var banner = document.getElementById("banner_status");
+    if (banner) {
+        if (erroGrave) {
+            banner.innerHTML = "Reprovado (Erro Grave Eliminatório)";
+            banner.className = "status-banner status-reproved";
+        } else if (final_ >= 7.00) {
+            banner.innerHTML = "Aprovado";
+            banner.className = "status-banner status-approved";
+        } else {
+            banner.innerHTML = "Reprovado por Nota";
+            banner.className = "status-banner status-reproved";
+        }
+    }
+}
+
+// ─── EVENTOS (ROBUSTOS PARA iOS/SAFARI) ─────────────────────────────────────
+
+function configurarEventos() {
+    var campos = document.querySelectorAll("input, select, textarea");
+    campos.forEach(function(el) {
+        // change e input cobrem desktop e mobile
+        el.addEventListener("change", calcularApp);
+        el.addEventListener("input",  calcularApp);
+        // touchend com delay garante que o valor já foi atualizado no iOS
+        el.addEventListener("touchend", function() {
+            setTimeout(calcularApp, 80);
+        });
+    });
+}
+
+// ─── PWA: banner de instrução no iOS ────────────────────────────────────────
+
+function detectarIOS() {
+    return /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.navigator.standalone;
+}
+
+// ─── INICIALIZAÇÃO ───────────────────────────────────────────────────────────
+
+document.addEventListener("DOMContentLoaded", function() {
+    configurarEventos();
+    calcularApp();
+
+    // Marca todos os radios "0" como checked por padrão via JS (Safari-safe)
+    var grupos = [
+        {p:"d1", n:5}, {p:"d2", n:2}, {p:"d3", n:5},
+        {p:"d4", n:5}, {p:"d5", n:5}
+    ];
+    grupos.forEach(function(g) {
+        for (var i = 1; i <= g.n; i++) {
+            var radios = document.getElementsByName(g.p + "_" + i);
+            var algumChecked = false;
+            for (var j = 0; j < radios.length; j++) {
+                if (radios[j].checked) { algumChecked = true; break; }
+            }
+            if (!algumChecked && radios.length > 0) {
+                radios[0].checked = true;
+            }
+        }
+    });
+
+    if (detectarIOS()) {
+        var b = document.getElementById("pwa_banner");
+        if (b) b.style.display = "block";
+    }
+
+    calcularApp();
+});
+
+window.addEventListener("load", calcularApp);
+
+// ─── SERVICE WORKER (PWA offline) ────────────────────────────────────────────
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function() {
+        navigator.serviceWorker.register("sw.js").catch(function() {});
+    });
+}
+</script>
+</body>
+</html>

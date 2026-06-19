@@ -1,0 +1,33 @@
+📱 SOBED EDA — App PWA para iPhone
+====================================
+
+ARQUIVOS NECESSÁRIOS (coloque todos na mesma pasta):
+-----------------------------------------------------
+ avaliacao_eda.html  ← app principal (abra este no Safari)
+ manifest.json       ← configuração PWA
+ sw.js               ← cache offline (Service Worker)
+ icon-192.png        ← ícone do app (crie ou use qualquer PNG 192x192)
+ icon-512.png        ← ícone do app (crie ou use qualquer PNG 512x512)
+
+COMO INSTALAR NO iPHONE:
+------------------------
+1. Coloque os arquivos num servidor (ex: GitHub Pages, Netlify, seu servidor)
+   → IMPORTANTE: PWA/Service Worker só funciona via HTTPS, não abre direto do arquivo.
+
+2. Abra o link no Safari do iPhone.
+
+3. Toque no botão Compartilhar  ↑  (centro inferior da tela).
+
+4. Role e toque em "Adicionar à Tela de Início".
+
+5. Confirme. O ícone do app aparecerá na tela inicial do iPhone.
+
+6. Abra o app pela tela inicial → funciona offline!
+
+OPÇÃO GRATUITA E RÁPIDA (GitHub Pages):
+----------------------------------------
+1. Crie conta em github.com
+2. Crie repositório público
+3. Faça upload dos arquivos
+4. Vá em Settings > Pages > selecione branch main
+5. Acesse o link gerado pelo GitHub Pages no Safari do iPhone
